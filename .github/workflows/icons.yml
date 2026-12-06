@@ -1,0 +1,21 @@
+name: build-icons
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode icons
+        run: |
+          for n in apple-touch-icon icon-192; do base64 -d icons-src/$n.b64 > $n.png; done
+          file *.png
+      - name: Commit icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add *.png
+          git commit -m "Add PNG icons" || echo "nothing to commit"
+          git push
