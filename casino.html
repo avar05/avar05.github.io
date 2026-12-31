@@ -123,15 +123,15 @@ document.getElementById('pkGo').onclick=()=>{if(pkBusy)return;const all=[...new 
 <div class="hint" id="gT" style="text-align:left;margin-top:6px"></div>
 </div>
 <button class="bigb b1" id="g1">🏦 Собрать стартовый банк</button>
-<div class="card"><div class="row2"><span>Кто играет</span></div><select id="gP" style="width:100%;font-size:20px;padding:10px;border-radius:12px;border:1px solid #d1d1d6;background:#fff"></select><div class="hint" id="gPh" style="text-align:left;margin-top:6px"></div></div>
-<button class="bigb b2" id="g2">▶️ Игрок кладёт ставку, крутим</button>
+<div class="card" style="display:none"><div class="row2"><span>Кто играет</span></div><select id="gP" style="width:100%;font-size:20px;padding:10px;border-radius:12px;border:1px solid #d1d1d6;background:#fff"></select><div class="hint" id="gPh" style="text-align:left;margin-top:6px"></div></div>
+<button class="bigb b2" id="g2">▶️ Крутить (игрок кладёт ставку)</button>
 <button class="bigb b3" id="g3">🎯 Показать джекпот-фрукт зрителям</button>
 <h3>Что достала тройка</h3><div class="box" id="btS"></div>
 <button class="bigb b2" id="g4">✅ Итог раунда</button>
 <div id="btRes"></div>
 <h3>История</h3><div id="log"></div>
 <div class="pr"><button id="btX">Назад</button></div>
-<button id="btC" style="border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">новый круг игроков (банк остаётся)</button><button id="btZ" style="border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">новая игра — обнулить банк и историю</button></div>
+<button id="btC" style="display:none;border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">новый круг игроков (банк остаётся)</button><button id="btZ" style="border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">новая игра — обнулить банк и историю</button></div>
 <div id="jk"><p>Джекпот в этом раунде (игроку не показывать)</p><div class="f" id="jkF"></div><p id="jkN"></p><p style="margin-top:30px">нажмите, чтобы скрыть</p></div>
 <script>
 (function(){
@@ -164,7 +164,7 @@ $('g1').onclick=()=>{const n=ST.n||names().length;if(!n){alert('Впишите, 
  if(!confirm('Положить в банк '+fmt(add)+' ('+(n-3)+' чел. по '+ST.s+' ₽)?'))return;ST.bank+=add;ST.log.push('🏦 Стартовый банк +'+fmt(add));save();draw();};
 $('g2').onclick=()=>{if(ST.open&&!confirm('Раунд ещё не подведён. Начать новый?'))return;
  ST.round++;ST.open=true;ST.jack=Math.floor(Math.random()*F.length);ST.bank+=ST.r;S=[null,null,null];
- ST.player=$('gP').value.replace(' ✓','')||'Игрок';ST.log.push('▶️ Раунд '+ST.round+': '+ST.player+' +'+fmt(ST.r));save();$('btRes').className='';draw();
+ ST.player='Игрок';ST.log.push('▶️ Раунд '+ST.round+': '+ST.player+' +'+fmt(ST.r));save();$('btRes').className='';draw();
  try{PD.currentTime=0;PD.play();}catch(_){}setTimeout(()=>alert('Джекпот-фрукт выбран. Игрок и тройка не должны видеть! Нажмите «Показать джекпот-фрукт зрителям».'),300);};
 $('g3').onclick=()=>{if(!ST.open||ST.jack==null){alert('Сначала начните новый раунд');return;}$('jkF').textContent=F[ST.jack][0];$('jkN').textContent=F[ST.jack][1];$('jk').classList.add('show');};
 $('jk').onclick=()=>$('jk').classList.remove('show');
@@ -173,10 +173,10 @@ $('g4').onclick=()=>{if(!ST.open){alert('Сначала начните новы�
  if(same&&S[0]===ST.jack){win=ST.bank;txt='🎰 ДЖЕКПОТ! '+ST.player+' забирает весь банк';cls='w';}
  else if(same){win=Math.floor(ST.bank/2);txt='Три одинаковых! '+ST.player+' забирает полбанка';cls='w';}
  else txt=ST.player+': не повезло, деньги остаются в банке';
- ST.bank-=win;ST.open=false;if(!ST.done.includes(ST.player))ST.done.push(ST.player);
- ST.log.push(ST.player+': '+e+' → '+(win?'выигрыш '+fmt(win):'мимо')+' · в банке '+fmt(ST.bank));save();
+ ST.bank-=win;ST.open=false;
+ ST.log.push('Раунд '+ST.round+': '+e+' → '+(win?'выигрыш '+fmt(win):'мимо')+' · в банке '+fmt(ST.bank));save();
  const t=trio();const r=$('btRes');r.className=cls;
- r.innerHTML='<div class="c">'+e+'</div><div class="t">'+txt+'</div><div class="hint">Джекпотом был '+F[ST.jack][0]+' '+F[ST.jack][1]+'</div>'+(win?'<div class="pay"><span>Выдать: '+ST.player+'</span><b>'+fmt(win)+'</b></div>':'')+'<div class="pay"><span>Осталось в банке</span><b>'+fmt(ST.bank)+'</b></div>';
+ r.innerHTML='<div class="c">'+e+'</div><div class="t">'+txt+'</div><div class="hint">Джекпотом был '+F[ST.jack][0]+' '+F[ST.jack][1]+'</div>'+(win?'<div class="pay"><span>Выдать игроку</span><b>'+fmt(win)+'</b></div>':'')+'<div class="pay"><span>Осталось в банке</span><b>'+fmt(ST.bank)+'</b></div>';
  snd(win?'win':'miss');draw();r.scrollIntoView({behavior:'smooth'});};
 $('btZ').onclick=()=>{if(!confirm('Начать новую игру? Банк и история обнулятся'))return;Object.assign(ST,{bank:0,jack:null,open:false,round:0,log:[],done:[]});S=[null,null,null];save();$('btRes').className='';draw();};
 $('btC').onclick=()=>{ST.done=[];save();draw();};
