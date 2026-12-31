@@ -57,6 +57,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(S));}
 function rnd(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}
 function isGrand(w){return /дед/i.test(w||'');}
 function hasGrand(){return Object.values(S.names).some(isGrand);}
+const GAL=PR.findIndex(p=>/1000/.test(p.d));function isGal(w){return /(^|\s)гал/i.test(w||'');}function hasGal(){return Object.values(S.names).some(isGal);}
 function draw(){const g=$('g');g.innerHTML='';for(let i=1;i<=12;i++){const b=document.createElement('button');const nm=S.names[i]||'';
  b.className='tk'+(S.open[i]?' used':(nm?' named':''));b.innerHTML=(S.open[i]?'№':'')+i+'<small></small>';b.querySelector('small').textContent=nm;b.onclick=()=>tap(i);g.appendChild(b);}
  const n=Object.keys(S.names).length;
@@ -70,7 +71,8 @@ $('nmI').addEventListener('keydown',e=>{if(e.key==='Enter')$('nmOk').click();});
 $('nmOk').onclick=()=>{const w=$('nmI').value.trim();$('nmI').blur();$('nm').className='';if(w)S.names[cur]=w;else delete S.names[cur];save();draw();};
 $('start').onclick=()=>{if(!Object.keys(S.names).length){alert('Сначала впиши имена в билеты');return;}S.phase='draw';save();draw();};
 function open1(i){const who=S.names[i];
- const left=PR.map((p,k)=>k).filter(k=>!S.used.includes(k));let prize;
+ let left=PR.map((p,k)=>k).filter(k=>!S.used.includes(k));let prize;
+ if(GAL>=0&&left.includes(GAL)){if(isGal(who)&&!isGrand(who))left=[GAL];else if(hasGal()&&left.length>1)left=left.filter(k=>k!==GAL);}
  if(!S.goldGiven&&(isGrand(who)||armed||(!left.length&&!hasGrand()))){prize={...GOLD,gold:true};S.goldGiven=true;}
  else if(left.length){const k=left[rnd(left.length)];S.used.push(k);prize=PR[k];}
  else return;
