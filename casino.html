@@ -36,6 +36,8 @@ html,body{margin:0;min-height:100%;background:#fff;font-family:-apple-system,sys
 .tbl{width:100%;border-collapse:collapse;font-size:16px}.tbl td{padding:7px 4px;border-bottom:1px solid #f0f0f3}.tbl td:last-child{text-align:right;font-weight:800;color:#E0203F}
 .brow{display:flex;gap:8px;margin-bottom:8px}.brow input{min-width:0;font-size:17px;padding:11px;border:1px solid #d1d1d6;border-radius:12px;font-family:inherit;-webkit-user-select:text;user-select:text}
 .brow .n{flex:1.4}.brow .s{flex:1}.brow button{border:0;background:#f0f0f3;border-radius:12px;width:44px;font-size:18px}
+.chs{display:flex;gap:6px;margin:-2px 0 12px}.chs button{flex:1;border:0;background:#f7f7f9;border-radius:10px;padding:8px 0;font-size:15px;font-weight:700}.chs button.on{background:#F2C14E}
+#btK{width:100%;max-width:420px;background:#1c1c1e;color:#fff;border-radius:18px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}#btK b{font-size:28px;color:#F2C14E}#btK small{display:block;color:#aeaeb2;font-size:12px}
 .add{border:0;background:#f0f0f3;border-radius:12px;padding:12px;font-size:16px;font-weight:600;width:100%}
 .slot{display:flex;align-items:center;gap:8px;margin-bottom:8px}.slot .pos{width:62px;font-size:14px;font-weight:700;color:#8e8e93}
 .slot button{flex:1;border:0;background:#f0f0f3;border-radius:12px;font-size:30px;padding:6px 0}.slot button.on{background:#F2C14E;box-shadow:0 0 0 3px #E0203F}
@@ -106,12 +108,13 @@ document.getElementById('pkGo').onclick=()=>{if(pkBusy)return;const all=[...new 
   if(t<4000)requestAnimationFrame(step);else{PF.currentTime=0;PF.play();pkBusy=false;pkStat();}};
  requestAnimationFrame(step);};
 </script><div id="bt"><h2>💰 Ставки</h2>
+<div id="btK"><span>💵 В кассе<small id="btKs"></small></span><b id="btKv">0 ₽</b></div>
 <h3>Выигрышные комбинации</h3><div class="box"><table class="tbl" id="btT"></table></div>
-<h3>Кто сколько ставит</h3><div class="box"><div id="btL"></div><button class="add" id="btAdd">+ Добавить игрока</button></div>
+<h3>Кто сколько ставит <small style="color:#8e8e93;font-weight:500">(10–100 ₽)</small></h3><div class="box"><div id="btL"></div><button class="add" id="btAdd">+ Добавить игрока</button></div>
 <h3>Что показали</h3><div class="box" id="btS"></div>
 <div id="btRes"></div>
 <div class="pr"><button id="btX">Назад</button><button id="btGo">Посчитать</button></div>
-<button id="btN" style="border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">новый раунд (очистить фрукты и ставки)</button></div>
+<button id="btN" style="border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">новый раунд (очистить фрукты и ставки)</button><button id="btZ" style="border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">обнулить кассу</button></div>
 <script>
 (function(){
 const F=[['🍌','банан'],['🍊','мандарин'],['🍐','груша'],['🍇','виноград'],['🍅','черри']];
@@ -120,15 +123,21 @@ const $=id=>document.getElementById(id);
 $('btT').innerHTML=C.map(c=>'<tr><td style="font-size:22px;white-space:nowrap">'+c[0]+'</td><td>'+c[1]+'</td><td>'+(c[2]?'×'+c[2]:'—')+'</td></tr>').join('');
 let B=JSON.parse(localStorage.getItem('casBets')||'[]');if(!B.length)B=[['',''],['',''],['','']];
 let S=[null,null,null];
+let bank=+localStorage.getItem('casBank')||0,settled=null;
+function stakes(){return B.reduce((s,b)=>s+Math.min(100,+b[1]||0),0);}
+function unsettle(){if(settled){settled=null;$('btRes').className='';}kassa();}
+function kassa(){const st=stakes();if(settled){$('btKv').textContent=fmt(settled.left)+' ₽';$('btKs').textContent='после выплат · выплачено '+fmt(settled.paid)+' ₽';return;}
+ $('btKv').textContent=fmt(bank+st)+' ₽';$('btKs').textContent=(bank?'с прошлых раундов '+fmt(bank)+' + ':'')+'ставки '+fmt(st);}
 function save(){localStorage.setItem('casBets',JSON.stringify(B));}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));}
-function drawL(){$('btL').innerHTML=B.map((b,i)=>'<div class="brow"><input class="n" data-i="'+i+'" data-f="0" placeholder="Имя" value="'+esc(b[0])+'"><input class="s" data-i="'+i+'" data-f="1" inputmode="numeric" placeholder="Ставка" value="'+esc(b[1])+'"><button data-d="'+i+'">✕</button></div>').join('');}
-$('btL').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;B[+t.dataset.i][+t.dataset.f]=t.dataset.f==='1'?t.value.replace(/\D/g,''):t.value;if(t.dataset.f==='1')t.value=B[+t.dataset.i][1];save();});
-$('btL').addEventListener('click',e=>{const d=e.target.dataset.d;if(d==null)return;B.splice(+d,1);save();drawL();});
+function drawL(){$('btL').innerHTML=B.map((b,i)=>'<div class="brow"><input class="n" data-i="'+i+'" data-f="0" placeholder="Имя" value="'+esc(b[0])+'"><input class="s" data-i="'+i+'" data-f="1" inputmode="numeric" placeholder="Ставка" value="'+esc(b[1])+'"><button data-d="'+i+'">✕</button></div><div class="chs">'+[10,20,50,100].map(v=>'<button data-c="'+i+'" data-v="'+v+'" class="'+(+b[1]===v?'on':'')+'">'+v+'</button>').join('')+'</div>').join('');kassa();}
+$('btL').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;let v=t.value;if(t.dataset.f==='1'){v=v.replace(/\D/g,'');if(+v>100)v='100';t.value=v;}B[+t.dataset.i][+t.dataset.f]=v;save();unsettle();});
+$('btL').addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='1'&&t.value&&+t.value<10){t.value='10';B[+t.dataset.i][1]='10';save();drawL();}});
+$('btL').addEventListener('click',e=>{if(e.target.dataset.c!=null){B[+e.target.dataset.c][1]=e.target.dataset.v;save();unsettle();drawL();return;}const d=e.target.dataset.d;if(d!=null)unsettle();if(d==null)return;B.splice(+d,1);save();drawL();});
 $('btAdd').onclick=()=>{B.push(['','']);save();drawL();};
 const P=['слева','центр','справа'];
 function drawS(){$('btS').innerHTML=P.map((p,i)=>'<div class="slot"><span class="pos">'+p+'</span>'+F.map((f,j)=>'<button data-s="'+i+'" data-j="'+j+'" class="'+(S[i]===j?'on':'')+'">'+f[0]+'</button>').join('')+'</div>').join('');}
-$('btS').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;S[+t.dataset.s]=+t.dataset.j;drawS();});
+$('btS').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;S[+t.dataset.s]=+t.dataset.j;drawS();unsettle();});
 function combo(){const e=S.map(j=>F[j][0]);const cnt={};e.forEach(x=>cnt[x]=(cnt[x]||0)+1);const m=Math.max(...Object.values(cnt));
  if(m===3){return C.find(c=>c[0]===e.join(''));}
  if(['🍊','🍌','🍐'].every(x=>cnt[x]===1))return C[5];
@@ -137,12 +146,16 @@ function fmt(n){return n.toLocaleString('ru-RU');}
 $('btGo').onclick=()=>{if(S.includes(null)){alert('Отметьте фрукт у всех троих');return;}
  const c=combo(),e=S.map(j=>F[j][0]).join(' ');const r=$('btRes');
  const pl=B.filter(b=>b[0].trim()||b[1]);
- let rows=pl.map(b=>{const s=+b[1]||0,w=s*c[2];return '<div class="pay"><span>'+esc(b[0]||'Без имени')+' <small style="color:#8e8e93">('+fmt(s)+')</small></span><b>'+(c[2]?'+'+fmt(w):'0')+'</b></div>';}).join('');
+ const pot=bank+stakes(),want=pl.reduce((s,b)=>s+Math.min(100,+b[1]||0)*c[2],0),k=want>pot?pot/want:1;
+ const pays=pl.map(b=>Math.floor(Math.min(100,+b[1]||0)*c[2]*k));const paid=pays.reduce((a,x)=>a+x,0);
+ settled={left:pot-paid,paid};kassa();
+ let rows=pl.map((b,i)=>{const s=Math.min(100,+b[1]||0),w=pays[i];return '<div class="pay"><span>'+esc(b[0]||'Без имени')+' <small style="color:#8e8e93">(ставка '+fmt(s)+' ₽)</small></span><b>'+(w?'получает '+fmt(w)+' ₽':'0 ₽')+'</b></div>';}).join('');
  r.className=c[2]>1?'w':'l';
- r.innerHTML='<div class="c">'+e+'</div><div class="t">'+c[1]+(c[2]?' · ×'+c[2]:'')+'</div>'+rows;
+ r.innerHTML='<div class="c">'+e+'</div><div class="t">'+c[1]+(c[2]?' · ×'+c[2]:'')+'</div>'+rows+(k<1?'<div class="hint" style="margin-top:8px">На полный выигрыш в кассе не хватило, поэтому вся касса '+fmt(pot)+' ₽ поделена между победителями по их ставкам</div>':'')+'<div class="hint" style="margin-top:8px">Остаётся в кассе: '+fmt(pot-paid)+' ₽</div>';
  try{stopAll();const a=A[c[2]>1?'win':'miss'];a.currentTime=0;a.play();}catch(_){}
  r.scrollIntoView({behavior:'smooth'});};
-$('btN').onclick=()=>{S=[null,null,null];B=B.map(b=>[b[0],'']);save();drawL();drawS();$('btRes').className='';};
+$('btN').onclick=()=>{if(settled){bank=settled.left;localStorage.setItem('casBank',bank);settled=null;}S=[null,null,null];B=B.map(b=>[b[0],'']);save();drawL();drawS();$('btRes').className='';};
+$('btZ').onclick=()=>{if(confirm('Обнулить кассу?')){bank=0;settled=null;localStorage.setItem('casBank',0);$('btRes').className='';kassa();}};
 $('btX').onclick=()=>{$('bt').classList.remove('show');};
 $('betBtn').onclick=()=>{try{stopAll();}catch(_){}drawL();drawS();$('bt').classList.add('show');};
 })();
