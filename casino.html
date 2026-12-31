@@ -136,7 +136,7 @@ document.getElementById('pkGo').onclick=()=>{if(pkBusy)return;const all=[...new 
 (function(){
 const F=[['🍌','банан'],['🍊','мандарин'],['🍐','груша'],['🍇','виноград'],['🍅','черри']];
 const $=id=>document.getElementById(id);
-const ST=JSON.parse(localStorage.getItem('casGame')||'null')||{bank:0,n:0,s:10,r:50,jack:null,open:false,round:0,log:[]};
+const ST=JSON.parse(localStorage.getItem('casGame')||'null')||{bank:0,n:0,s:10,r:10,jack:null,open:false,round:0,log:[]};if(!ST.v2){ST.r=10;ST.v2=1;localStorage.setItem('casGame',JSON.stringify(ST));}
 function save(){localStorage.setItem('casGame',JSON.stringify(ST));}
 function fmt(n){return n.toLocaleString('ru-RU')+' ₽';}
 function names(){return [...new Set((localStorage.getItem('casNames')||'').split('\n').map(s=>s.trim()).filter(Boolean))];}
