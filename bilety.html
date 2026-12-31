@@ -100,7 +100,13 @@ $('nmOk').onclick=()=>{const w=$('nmI').value.trim();$('nmI').blur();$('nm').cla
 $('start').onclick=()=>{if(!Object.keys(S.names).length){alert('Сначала впиши имена в билеты');return;}S.phase='draw';save();draw();};
 function open1(i){const who=S.names[i];
  let left=PR.map((p,k)=>k).filter(k=>!S.used.includes(k));let prize;
+ const RED=PR.findIndex(p=>/Красный/.test(p.t));
+ const noRed=w=>/магомед|(^|\s)(алин|аня|анечк|анют|анна)/i.test(w||'');
  if(GAL>=0&&left.includes(GAL)){if(isGal(who)&&!isGrand(who))left=[GAL];else if(hasGal()&&left.length>1)left=left.filter(k=>k!==GAL);}
+ if(RED>=0&&left.includes(RED)&&left.length>1){
+  const okRed=w=>!noRed(w)&&!isGrand(w)&&!(isGal(w)&&GAL>=0&&!S.used.includes(GAL));
+  if(!okRed(who))left=left.filter(k=>k!==RED);
+  else{const others=Object.keys(S.names).filter(j=>+j!==i&&!S.open[j]&&okRed(S.names[j])).length;if(others===0)left=[RED];}}
  if(!S.goldGiven&&(isGrand(who)||armed||(!left.length&&!hasGrand()))){prize={...GOLD,gold:true};S.goldGiven=true;}
  else if(left.length){const k=left[rnd(left.length)];S.used.push(k);prize=PR[k];}
  else return;
