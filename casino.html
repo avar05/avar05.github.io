@@ -12,7 +12,7 @@ html,body{margin:0;min-height:100%;background:#fff;font-family:-apple-system,sys
 .l{width:24vmin;height:24vmin;max-width:120px;max-height:120px;border-radius:20px;background:#f0f0f3;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:9vmin;color:#b0b0b8;transition:all .12s}
 .l small{font-size:12px;font-weight:600}
 .l.on{background:#F2C14E;color:#1c1c1e;transform:scale(1.12);box-shadow:0 0 0 4px #E0203F}
-#go{width:62vmin;height:62vmin;max-width:320px;max-height:320px;border-radius:50%;border:3vmin solid #F2C14E;background:#E0203F;color:#fff;font-size:12vmin;font-weight:800;box-shadow:0 2vmin 0 #8E0E24;touch-action:manipulation}
+#go{width:46vmin;height:46vmin;max-width:240px;max-height:240px;border-radius:50%;border:3vmin solid #F2C14E;background:#E0203F;color:#fff;font-size:12vmin;font-weight:800;box-shadow:0 2vmin 0 #8E0E24;touch-action:manipulation}
 #go:active,#go.busy{transform:translateY(1.5vmin);box-shadow:0 .5vmin 0 #8E0E24;background:#B3122E}
 .extra{display:flex;gap:10px}
 .ex{border:0;border-radius:14px;padding:12px 18px;font-size:16px;font-weight:600;background:#f0f0f3;color:#1c1c1e}
@@ -30,7 +30,7 @@ html,body{margin:0;min-height:100%;background:#fff;font-family:-apple-system,sys
 .pr{display:flex;gap:10px;width:100%;max-width:420px}
 .pr button{flex:1;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:800}
 #pkGo{background:#E0203F;color:#fff}#pkX{background:#f0f0f3;color:#1c1c1e}
-#bt{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;align-items:center;padding:20px 16px 40px;gap:14px;overflow:auto;z-index:6}
+#bt{position:static;background:#fff;display:flex;padding:0 !important;flex-direction:column;align-items:center;padding:20px 16px 40px;gap:14px;overflow:auto;z-index:6}
 #bt.show{display:flex}#bt h2{margin:4px 0 0;font-size:24px}#bt h3{margin:6px 0 0;font-size:17px;align-self:flex-start;max-width:420px;width:100%}
 .box{width:100%;max-width:420px}
 .tbl{width:100%;border-collapse:collapse;font-size:16px}.tbl td{padding:7px 4px;border-bottom:1px solid #f0f0f3}.tbl td:last-child{text-align:right;font-weight:800;color:#E0203F}
@@ -55,6 +55,24 @@ html,body{margin:0;min-height:100%;background:#fff;font-family:-apple-system,sys
 #jk.show{display:flex}#jk .f{font-size:45vmin}#jk p{margin:0;font-size:20px;color:#aeaeb2}
 #log{width:100%;max-width:420px;font-size:14px;color:#636366}#log div{padding:4px 0;border-bottom:1px solid #f0f0f3}
 </style></head><body><div class="wrap">
+<div id="bt">
+<div id="btK"><span>💵 В банке<small id="btKs">—</small></span><b id="btKv">0 ₽</b></div>
+<div class="card">
+<div class="row2"><span>Игроков всего</span><input id="gN" inputmode="numeric"></div>
+<div class="row2"><span>Старт с каждого, кто не крутит</span><input id="gS" inputmode="numeric"></div>
+<div class="row2"><span>Ставка игрока за раунд</span><input id="gR" inputmode="numeric"></div>
+<div class="hint" id="gT" style="text-align:left;margin-top:6px"></div>
+</div>
+<button class="bigb b1" id="g1">🏦 Собрать стартовый банк</button>
+<div class="card" style="display:none"><div class="row2"><span>Кто играет</span></div><select id="gP" style="width:100%;font-size:20px;padding:10px;border-radius:12px;border:1px solid #d1d1d6;background:#fff"></select><div class="hint" id="gPh" style="text-align:left;margin-top:6px"></div></div>
+<button class="bigb b2" id="g2">▶️ Крутить (игрок кладёт ставку)</button>
+<button class="bigb b3" id="g3">🎯 Показать джекпот-фрукт зрителям</button>
+<h3 style="display:none">Что достала тройка</h3><div class="box" id="btS" style="display:none"></div>
+<button class="bigb b2" id="g4" style="display:none">✅ Итог раунда</button>
+
+<div id="log" style="display:none"></div>
+<button id="btX" style="display:none"></button>
+<button id="btC" style="display:none;border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">новый круг игроков (банк остаётся)</button><button id="btZ" hidden style="border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline"></button></div>
 <div class="chips">
 <button class="chip on" data-k="s1">🎰 Классика</button>
 <button class="chip" data-k="s2">⚡ Быстрый</button>
@@ -63,9 +81,11 @@ html,body{margin:0;min-height:100%;background:#fff;font-family:-apple-system,sys
 </div>
 <div class="lights"><div class="l" id="l0">1<small>слева</small></div><div class="l" id="l1">2<small>центр</small></div><div class="l" id="l2">3<small>справа</small></div></div>
 <button id="go">777</button>
-<div class="extra"><button class="ex" data-k="miss">😢 Мимо</button><button class="ex" data-k="win">🎉 Джекпот</button></div>
+<div class="pr"><button id="gW" style="background:#F2C14E;color:#1c1c1e">🏆 Выигрыш<br><small style="font-weight:600">весь банк</small></button><button id="gH" style="background:#FFE7A8;color:#1c1c1e">🍀 Полбанка<br><small style="font-weight:600">3 одинаковых</small></button></div>
+<div id="btRes"></div>
+<button id="g0" style="border:0;background:none;color:#8e8e93;font-size:15px;text-decoration:underline">🔄 обнулить банк</button>
 <button class="pick" id="pickBtn">👥 Выбрать троих</button>
-<button class="pick bet" id="betBtn">💰 Банк и ставки</button>
+<button id="betBtn" hidden></button>
 <div class="hint">На каждый «бум» участник показывает фрукт: 1 — слева, 2 — в центре, 3 — справа</div>
 </div>
 <div id="pk"><h2>👥 Кто крутит фрукты</h2>
@@ -114,26 +134,7 @@ document.getElementById('pkGo').onclick=()=>{if(pkBusy)return;const all=[...new 
   W.forEach((w,k)=>{if(t>=stops[k]&&!w.classList.contains('done')){w.querySelector('.nm').textContent=pick[k];w.classList.add('done');}});
   if(t<4000)requestAnimationFrame(step);else{PF.currentTime=0;PF.play();pkBusy=false;pkStat();}};
  requestAnimationFrame(step);};
-</script><div id="bt"><h2>💰 Банк</h2>
-<div id="btK"><span>💵 В банке<small id="btKs">—</small></span><b id="btKv">0 ₽</b></div>
-<div class="card">
-<div class="row2"><span>Игроков всего</span><input id="gN" inputmode="numeric"></div>
-<div class="row2"><span>Старт с каждого, кто не крутит</span><input id="gS" inputmode="numeric"></div>
-<div class="row2"><span>Ставка игрока за раунд</span><input id="gR" inputmode="numeric"></div>
-<div class="hint" id="gT" style="text-align:left;margin-top:6px"></div>
-</div>
-<button class="bigb b1" id="g1">🏦 Собрать стартовый банк</button>
-<div class="card" style="display:none"><div class="row2"><span>Кто играет</span></div><select id="gP" style="width:100%;font-size:20px;padding:10px;border-radius:12px;border:1px solid #d1d1d6;background:#fff"></select><div class="hint" id="gPh" style="text-align:left;margin-top:6px"></div></div>
-<button class="bigb b2" id="g2">▶️ Крутить (игрок кладёт ставку)</button>
-<button class="bigb b3" id="g3">🎯 Показать джекпот-фрукт зрителям</button>
-<h3>Что достала тройка</h3><div class="box" id="btS"></div>
-<button class="bigb b2" id="g4">✅ Итог раунда</button>
-<div class="pr"><button id="gW" style="background:#F2C14E;color:#1c1c1e">🏆 Выигрыш</button><button id="g0" style="background:#1c1c1e;color:#fff">🔄 Обнулить банк</button></div>
-<div id="btRes"></div>
-<h3>История</h3><div id="log"></div>
-<div class="pr"><button id="btX">Назад</button></div>
-<button id="btC" style="display:none;border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">новый круг игроков (банк остаётся)</button><button id="btZ" style="border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">новая игра — обнулить банк и историю</button></div>
-<div id="jk"><p>Джекпот в этом раунде (игроку не показывать)</p><div class="f" id="jkF"></div><p id="jkN"></p><p style="margin-top:30px">нажмите, чтобы скрыть</p></div>
+</script><div id="jk"><p>Джекпот в этом раунде (игроку не показывать)</p><div class="f" id="jkF"></div><p id="jkN"></p><p style="margin-top:30px">нажмите, чтобы скрыть</p></div>
 <script>
 (function(){
 const F=[['🍌','банан'],['🍊','мандарин'],['🍐','груша'],['🍇','виноград'],['🍅','черри']];
@@ -179,14 +180,17 @@ $('g4').onclick=()=>{if(!ST.open){alert('Сначала начните новы�
  const t=trio();const r=$('btRes');r.className=cls;
  r.innerHTML='<div class="c">'+e+'</div><div class="t">'+txt+'</div><div class="hint">Джекпотом был '+F[ST.jack][0]+' '+F[ST.jack][1]+'</div>'+(win?'<div class="pay"><span>Выдать игроку</span><b>'+fmt(win)+'</b></div>':'')+'<div class="pay"><span>Осталось в банке</span><b>'+fmt(ST.bank)+'</b></div>';
  snd(win?'win':'miss');draw();r.scrollIntoView({behavior:'smooth'});};
-$('gW').onclick=()=>{const win=ST.bank;if(!win){alert('Банк пустой');return;}if(!confirm('Игрок выиграл? Выдать весь банк '+fmt(win)+'?'))return;
- ST.bank=0;ST.open=false;ST.log.push('🏆 Выигрыш: выдано '+fmt(win)+' · банк обнулён');save();
+$('gW').onclick=()=>{const win=ST.bank;if(!win){alert('Банк пустой');return;} ST.bank=0;ST.open=false;ST.log.push('🏆 Выигрыш: выдано '+fmt(win)+' · банк обнулён');save();
  const r=$('btRes');r.className='w';r.innerHTML='<div class="c">🏆</div><div class="t">Выигрыш!</div><div class="pay"><span>Выдать игроку</span><b>'+fmt(win)+'</b></div><div class="pay"><span>В банке</span><b>0 ₽</b></div>';
- snd('win');draw();r.scrollIntoView({behavior:'smooth'});};
+ snd('win');draw();};
+$('gH').onclick=()=>{const win=Math.floor(ST.bank/2);if(!win){alert('Банк пустой');return;}
+ ST.bank-=win;ST.open=false;ST.log.push('🍀 Полбанка: выдано '+fmt(win));save();
+ const r=$('btRes');r.className='w';r.innerHTML='<div class="c">🍀</div><div class="t">Полбанка!</div><div class="pay"><span>Выдать игроку</span><b>'+fmt(win)+'</b></div><div class="pay"><span>Осталось в банке</span><b>'+fmt(ST.bank)+'</b></div>';
+ snd('win');draw();};
 $('g0').onclick=()=>{if(!confirm('Обнулить банк?'))return;ST.bank=0;ST.open=false;ST.log.push('🔄 Банк обнулён');save();$('btRes').className='';draw();};
 $('btZ').onclick=()=>{if(!confirm('Начать новую игру? Банк и история обнулятся'))return;Object.assign(ST,{bank:0,jack:null,open:false,round:0,log:[],done:[]});S=[null,null,null];save();$('btRes').className='';draw();};
 $('btC').onclick=()=>{ST.done=[];save();draw();};
-$('btX').onclick=()=>{$('bt').classList.remove('show');};
+$('btX').onclick=()=>{};draw();
 $('betBtn').onclick=()=>{try{stopAll();}catch(_){}draw();$('bt').classList.add('show');};
 })();
 </script></body></html>
