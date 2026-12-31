@@ -30,6 +30,21 @@ html,body{margin:0;min-height:100%;background:#fff;font-family:-apple-system,sys
 .pr{display:flex;gap:10px;width:100%;max-width:420px}
 .pr button{flex:1;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:800}
 #pkGo{background:#E0203F;color:#fff}#pkX{background:#f0f0f3;color:#1c1c1e}
+#bt{position:fixed;inset:0;background:#fff;display:none;flex-direction:column;align-items:center;padding:20px 16px 40px;gap:14px;overflow:auto;z-index:6}
+#bt.show{display:flex}#bt h2{margin:4px 0 0;font-size:24px}#bt h3{margin:6px 0 0;font-size:17px;align-self:flex-start;max-width:420px;width:100%}
+.box{width:100%;max-width:420px}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}.tbl td{padding:7px 4px;border-bottom:1px solid #f0f0f3}.tbl td:last-child{text-align:right;font-weight:800;color:#E0203F}
+.brow{display:flex;gap:8px;margin-bottom:8px}.brow input{min-width:0;font-size:17px;padding:11px;border:1px solid #d1d1d6;border-radius:12px;font-family:inherit;-webkit-user-select:text;user-select:text}
+.brow .n{flex:1.4}.brow .s{flex:1}.brow button{border:0;background:#f0f0f3;border-radius:12px;width:44px;font-size:18px}
+.add{border:0;background:#f0f0f3;border-radius:12px;padding:12px;font-size:16px;font-weight:600;width:100%}
+.slot{display:flex;align-items:center;gap:8px;margin-bottom:8px}.slot .pos{width:62px;font-size:14px;font-weight:700;color:#8e8e93}
+.slot button{flex:1;border:0;background:#f0f0f3;border-radius:12px;font-size:30px;padding:6px 0}.slot button.on{background:#F2C14E;box-shadow:0 0 0 3px #E0203F}
+#btRes{width:100%;max-width:420px;border-radius:18px;padding:16px;text-align:center;display:none}
+#btRes.w{background:#FFF3C4;display:block}#btRes.l{background:#f7f7f9;display:block}
+#btRes .c{font-size:44px}#btRes .t{font-size:22px;font-weight:800;margin:4px 0 10px}
+.pay{display:flex;justify-content:space-between;font-size:18px;padding:6px 2px;border-top:1px solid rgba(0,0,0,.06)}.pay b{color:#E0203F}
+#btGo{background:#E0203F;color:#fff}#btX{background:#f0f0f3;color:#1c1c1e}
+.bet{background:#F2C14E;color:#1c1c1e}
 </style></head><body><div class="wrap">
 <div class="chips">
 <button class="chip on" data-k="s1">🎰 Классика</button>
@@ -41,6 +56,7 @@ html,body{margin:0;min-height:100%;background:#fff;font-family:-apple-system,sys
 <button id="go">777</button>
 <div class="extra"><button class="ex" data-k="miss">😢 Мимо</button><button class="ex" data-k="win">🎉 Джекпот</button></div>
 <button class="pick" id="pickBtn">👥 Выбрать троих</button>
+<button class="pick bet" id="betBtn">💰 Ставки</button>
 <div class="hint">На каждый «бум» участник показывает фрукт: 1 — слева, 2 — в центре, 3 — справа</div>
 </div>
 <div id="pk"><h2>👥 Кто крутит фрукты</h2>
@@ -89,4 +105,45 @@ document.getElementById('pkGo').onclick=()=>{if(pkBusy)return;const all=[...new 
   W.forEach((w,k)=>{if(t>=stops[k]&&!w.classList.contains('done')){w.querySelector('.nm').textContent=pick[k];w.classList.add('done');}});
   if(t<4000)requestAnimationFrame(step);else{PF.currentTime=0;PF.play();pkBusy=false;pkStat();}};
  requestAnimationFrame(step);};
+</script><div id="bt"><h2>💰 Ставки</h2>
+<h3>Выигрышные комбинации</h3><div class="box"><table class="tbl" id="btT"></table></div>
+<h3>Кто сколько ставит</h3><div class="box"><div id="btL"></div><button class="add" id="btAdd">+ Добавить игрока</button></div>
+<h3>Что показали</h3><div class="box" id="btS"></div>
+<div id="btRes"></div>
+<div class="pr"><button id="btX">Назад</button><button id="btGo">Посчитать</button></div>
+<button id="btN" style="border:0;background:none;color:#8e8e93;font-size:14px;text-decoration:underline">новый раунд (очистить фрукты и ставки)</button></div>
+<script>
+(function(){
+const F=[['🍌','банан'],['🍊','мандарин'],['🍐','груша'],['🍇','виноград'],['🍅','черри']];
+const C=[['🍅🍅🍅','Три черри — ДЖЕКПОТ',20],['🍇🍇🍇','Три винограда',10],['🍊🍊🍊','Три мандарина — новогодний',7],['🍌🍌🍌','Три банана',5],['🍐🍐🍐','Три груши',5],['🍊🍌🍐','Мандарин, банан и груша (в любом порядке) — фруктовый салат',3],['✌️','Любые два одинаковых',2],['🍅','Хотя бы одна черри — ставка возвращается',1],['❌','Всё остальное — ставка сгорает',0]];
+const $=id=>document.getElementById(id);
+$('btT').innerHTML=C.map(c=>'<tr><td style="font-size:22px;white-space:nowrap">'+c[0]+'</td><td>'+c[1]+'</td><td>'+(c[2]?'×'+c[2]:'—')+'</td></tr>').join('');
+let B=JSON.parse(localStorage.getItem('casBets')||'[]');if(!B.length)B=[['',''],['',''],['','']];
+let S=[null,null,null];
+function save(){localStorage.setItem('casBets',JSON.stringify(B));}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));}
+function drawL(){$('btL').innerHTML=B.map((b,i)=>'<div class="brow"><input class="n" data-i="'+i+'" data-f="0" placeholder="Имя" value="'+esc(b[0])+'"><input class="s" data-i="'+i+'" data-f="1" inputmode="numeric" placeholder="Ставка" value="'+esc(b[1])+'"><button data-d="'+i+'">✕</button></div>').join('');}
+$('btL').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;B[+t.dataset.i][+t.dataset.f]=t.dataset.f==='1'?t.value.replace(/\D/g,''):t.value;if(t.dataset.f==='1')t.value=B[+t.dataset.i][1];save();});
+$('btL').addEventListener('click',e=>{const d=e.target.dataset.d;if(d==null)return;B.splice(+d,1);save();drawL();});
+$('btAdd').onclick=()=>{B.push(['','']);save();drawL();};
+const P=['слева','центр','справа'];
+function drawS(){$('btS').innerHTML=P.map((p,i)=>'<div class="slot"><span class="pos">'+p+'</span>'+F.map((f,j)=>'<button data-s="'+i+'" data-j="'+j+'" class="'+(S[i]===j?'on':'')+'">'+f[0]+'</button>').join('')+'</div>').join('');}
+$('btS').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;S[+t.dataset.s]=+t.dataset.j;drawS();});
+function combo(){const e=S.map(j=>F[j][0]);const cnt={};e.forEach(x=>cnt[x]=(cnt[x]||0)+1);const m=Math.max(...Object.values(cnt));
+ if(m===3){return C.find(c=>c[0]===e.join(''));}
+ if(['🍊','🍌','🍐'].every(x=>cnt[x]===1))return C[5];
+ if(m===2)return C[6];if(cnt['🍅'])return C[7];return C[8];}
+function fmt(n){return n.toLocaleString('ru-RU');}
+$('btGo').onclick=()=>{if(S.includes(null)){alert('Отметьте фрукт у всех троих');return;}
+ const c=combo(),e=S.map(j=>F[j][0]).join(' ');const r=$('btRes');
+ const pl=B.filter(b=>b[0].trim()||b[1]);
+ let rows=pl.map(b=>{const s=+b[1]||0,w=s*c[2];return '<div class="pay"><span>'+esc(b[0]||'Без имени')+' <small style="color:#8e8e93">('+fmt(s)+')</small></span><b>'+(c[2]?'+'+fmt(w):'0')+'</b></div>';}).join('');
+ r.className=c[2]>1?'w':'l';
+ r.innerHTML='<div class="c">'+e+'</div><div class="t">'+c[1]+(c[2]?' · ×'+c[2]:'')+'</div>'+rows;
+ try{stopAll();const a=A[c[2]>1?'win':'miss'];a.currentTime=0;a.play();}catch(_){}
+ r.scrollIntoView({behavior:'smooth'});};
+$('btN').onclick=()=>{S=[null,null,null];B=B.map(b=>[b[0],'']);save();drawL();drawS();$('btRes').className='';};
+$('btX').onclick=()=>{$('bt').classList.remove('show');};
+$('betBtn').onclick=()=>{try{stopAll();}catch(_){}drawL();drawS();$('bt').classList.add('show');};
+})();
 </script></body></html>
