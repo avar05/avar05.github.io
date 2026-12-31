@@ -49,9 +49,9 @@ const DRUM=new Audio('data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjY
 const GOLD={t:'ПОЛНЫЙ БАК!',d:'96 литров бензина АИ-92 для Land Cruiser 100'};
 const PR=[{"t": "Чтобы в новом году было светло", "d": "Гирлянда на батарейках"}, {"t": "Сладкая жизнь", "d": "Сгущёнка и большая шоколадка"}, {"t": "Чтобы деньги водились", "d": "Копилка с мелочью внутри"}, {"t": "Горячий привет", "d": "Тёплые новогодние носки"}, {"t": "Звезда вечера", "d": "Ободок с рогами оленя — носить до конца вечера!"}, {"t": "Головоломка года", "d": "Пазл или кубик Рубика"}, {"t": "Машина мечты", "d": "Игрушечная машинка"}, {"t": "Кофе в постель", "d": "Кружка и пачка кофе"}, {"t": "Витамины на весь год", "d": "Сетка мандаринов"}, {"t": "Чистота помыслов", "d": "Мыло ручной работы"}, {"t": "Коробка передач", "d": "Сертификат на бесплатную диагностику АКПП в AKPP-ONE"}];
 const $=i=>document.getElementById(i);
-let S=JSON.parse(localStorage.getItem('bil27')||'null')||{open:{},used:[],goldGiven:false};
+let S=JSON.parse(localStorage.getItem('bil27_v2')||'null')||{open:{},used:[],goldGiven:false};
 let armed=false;
-function save(){localStorage.setItem('bil27',JSON.stringify(S));}
+function save(){localStorage.setItem('bil27_v2',JSON.stringify(S));}
 function rnd(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}
 function draw(){const g=$('g');g.innerHTML='';for(let i=1;i<=12;i++){const b=document.createElement('button');b.className='tk'+(S.open[i]?' used':'');
  if(S.open[i]){b.innerHTML='№'+i+'<small></small>';b.querySelector('small').textContent=S.open[i].who||'';}else b.textContent=i;b.onclick=()=>pick(i);g.appendChild(b);}}
