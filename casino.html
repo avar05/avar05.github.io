@@ -128,6 +128,7 @@ document.getElementById('pkGo').onclick=()=>{if(pkBusy)return;const all=[...new 
 <button class="bigb b3" id="g3">🎯 Показать джекпот-фрукт зрителям</button>
 <h3>Что достала тройка</h3><div class="box" id="btS"></div>
 <button class="bigb b2" id="g4">✅ Итог раунда</button>
+<div class="pr"><button id="gW" style="background:#F2C14E;color:#1c1c1e">🏆 Выигрыш</button><button id="g0" style="background:#1c1c1e;color:#fff">🔄 Обнулить банк</button></div>
 <div id="btRes"></div>
 <h3>История</h3><div id="log"></div>
 <div class="pr"><button id="btX">Назад</button></div>
@@ -178,6 +179,11 @@ $('g4').onclick=()=>{if(!ST.open){alert('Сначала начните новы�
  const t=trio();const r=$('btRes');r.className=cls;
  r.innerHTML='<div class="c">'+e+'</div><div class="t">'+txt+'</div><div class="hint">Джекпотом был '+F[ST.jack][0]+' '+F[ST.jack][1]+'</div>'+(win?'<div class="pay"><span>Выдать игроку</span><b>'+fmt(win)+'</b></div>':'')+'<div class="pay"><span>Осталось в банке</span><b>'+fmt(ST.bank)+'</b></div>';
  snd(win?'win':'miss');draw();r.scrollIntoView({behavior:'smooth'});};
+$('gW').onclick=()=>{const win=ST.bank;if(!win){alert('Банк пустой');return;}if(!confirm('Игрок выиграл? Выдать весь банк '+fmt(win)+'?'))return;
+ ST.bank=0;ST.open=false;ST.log.push('🏆 Выигрыш: выдано '+fmt(win)+' · банк обнулён');save();
+ const r=$('btRes');r.className='w';r.innerHTML='<div class="c">🏆</div><div class="t">Выигрыш!</div><div class="pay"><span>Выдать игроку</span><b>'+fmt(win)+'</b></div><div class="pay"><span>В банке</span><b>0 ₽</b></div>';
+ snd('win');draw();r.scrollIntoView({behavior:'smooth'});};
+$('g0').onclick=()=>{if(!confirm('Обнулить банк?'))return;ST.bank=0;ST.open=false;ST.log.push('🔄 Банк обнулён');save();$('btRes').className='';draw();};
 $('btZ').onclick=()=>{if(!confirm('Начать новую игру? Банк и история обнулятся'))return;Object.assign(ST,{bank:0,jack:null,open:false,round:0,log:[],done:[]});S=[null,null,null];save();$('btRes').className='';draw();};
 $('btC').onclick=()=>{ST.done=[];save();draw();};
 $('btX').onclick=()=>{$('bt').classList.remove('show');};
