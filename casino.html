@@ -65,7 +65,7 @@ html,body{margin:0;min-height:100%;background:#fff;font-family:-apple-system,sys
 </div>
 <button class="bigb b1" id="g1">🏦 Собрать стартовый банк</button>
 <div class="card" style="display:none"><div class="row2"><span>Кто играет</span></div><select id="gP" style="width:100%;font-size:20px;padding:10px;border-radius:12px;border:1px solid #d1d1d6;background:#fff"></select><div class="hint" id="gPh" style="text-align:left;margin-top:6px"></div></div>
-<button class="bigb b2" id="g2">▶️ Крутить (игрок кладёт ставку)</button>
+<button class="bigb b2" id="g2" style="display:none">▶️ Крутить (игрок кладёт ставку)</button>
 <button class="bigb b3" id="g3">🎯 Показать джекпот-фрукт зрителям</button>
 <h3 style="display:none">Что достала тройка</h3><div class="box" id="btS" style="display:none"></div>
 <button class="bigb b2" id="g4" style="display:none">✅ Итог раунда</button>
@@ -151,11 +151,11 @@ function drawP(){const p=players(),left=p.filter(n=>!ST.done.includes(n));const 
  const pick=(cur&&left.includes(cur.replace(' ✓','')))?cur:(left[0]||'');[...sel.options].forEach(o=>{if(o.value===pick)o.selected=true;});
  $('gPh').textContent=p.length?(left.length?'Ещё не играли: '+left.length+' из '+p.length:'Все сыграли! Выберите новую тройку или начните круг заново'):'Имена берутся из списка в «Выбрать троих»';}
 function draw(){$('btKv').textContent=fmt(ST.bank);
- $('btKs').textContent=ST.round?('раунд '+ST.round+(ST.open?' идёт':' закончен')):'игра не начата';
+ $('btKs').textContent=ST.round?('сыграно раундов: '+ST.round):'игра не начата';
  $('gN').value=ST.n||names().length||'';$('gS').value=ST.s;$('gR').value=ST.r;
  const n=+$('gN').value||0,t=trio();
  $('gT').textContent='Старт: '+Math.max(0,n-3)+' × '+ST.s+' = '+fmt(Math.max(0,n-3)*ST.s)+' · каждый раунд игрок +'+fmt(ST.r)+(t.length?' · фрукты достают: '+t.join(', '):'');drawP();
- $('g3').classList.toggle('bd',!ST.open);$('g4').classList.toggle('bd',!ST.open);
+ $('g4').classList.toggle('bd',!ST.open);
  $('btS').innerHTML=['слева','центр','справа'].map((p,i)=>'<div class="slot"><span class="pos">'+p+'</span>'+F.map((f,j)=>'<button data-s="'+i+'" data-j="'+j+'" class="'+(S[i]===j?'on':'')+'">'+f[0]+'</button>').join('')+'</div>').join('');
  $('log').innerHTML=ST.log.slice().reverse().map(x=>'<div>'+x+'</div>').join('')||'<div>пока пусто</div>';}
 ['gN','gS','gR'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');ST[{gN:'n',gS:'s',gR:'r'}[id]]=+e.target.value||0;save();
@@ -168,7 +168,7 @@ $('g2').onclick=()=>{if(ST.open&&!confirm('Раунд ещё не подведё
  ST.round++;ST.open=true;ST.jack=Math.floor(Math.random()*F.length);ST.bank+=ST.r;S=[null,null,null];
  ST.player='Игрок';ST.log.push('▶️ Раунд '+ST.round+': '+ST.player+' +'+fmt(ST.r));save();$('btRes').className='';draw();
  try{PD.currentTime=0;PD.play();}catch(_){}setTimeout(()=>alert('Джекпот-фрукт выбран. Игрок и тройка не должны видеть! Нажмите «Показать джекпот-фрукт зрителям».'),300);};
-$('g3').onclick=()=>{if(!ST.open||ST.jack==null){alert('Сначала начните новый раунд');return;}$('jkF').textContent=F[ST.jack][0];$('jkN').textContent=F[ST.jack][1];$('jk').classList.add('show');};
+$('g3').onclick=()=>{if(ST.jack==null){ST.jack=Math.floor(Math.random()*F.length);save();}$('jkF').textContent=F[ST.jack][0];$('jkN').textContent=F[ST.jack][1];$('jk').classList.add('show');};
 $('jk').onclick=()=>$('jk').classList.remove('show');
 $('g4').onclick=()=>{if(!ST.open){alert('Сначала начните новый раунд');return;}if(S.includes(null)){alert('Отметьте фрукт у всех троих');return;}
  const same=S[0]===S[1]&&S[1]===S[2],e=S.map(j=>F[j][0]).join(' ');let win=0,txt,cls='l';
@@ -180,7 +180,7 @@ $('g4').onclick=()=>{if(!ST.open){alert('Сначала начните новы�
  const t=trio();const r=$('btRes');r.className=cls;
  r.innerHTML='<div class="c">'+e+'</div><div class="t">'+txt+'</div><div class="hint">Джекпотом был '+F[ST.jack][0]+' '+F[ST.jack][1]+'</div>'+(win?'<div class="pay"><span>Выдать игроку</span><b>'+fmt(win)+'</b></div>':'')+'<div class="pay"><span>Осталось в банке</span><b>'+fmt(ST.bank)+'</b></div>';
  snd(win?'win':'miss');draw();r.scrollIntoView({behavior:'smooth'});};
-$('gW').onclick=()=>{const win=ST.bank;if(!win){alert('Банк пустой');return;} ST.bank=0;ST.open=false;ST.log.push('🏆 Выигрыш: выдано '+fmt(win)+' · банк обнулён');save();
+$('gW').onclick=()=>{const win=ST.bank;if(!win){alert('Банк пустой');return;} ST.bank=0;ST.open=false;{let n;do{n=Math.floor(Math.random()*F.length);}while(n===ST.jack);ST.jack=n;}ST.log.push('🏆 Выигрыш: выдано '+fmt(win)+' · банк обнулён');save();
  const r=$('btRes');r.className='w';r.innerHTML='<div class="c">🏆</div><div class="t">Выигрыш!</div><div class="pay"><span>Выдать игроку</span><b>'+fmt(win)+'</b></div><div class="pay"><span>В банке</span><b>0 ₽</b></div>';
  snd('win');draw();};
 $('gH').onclick=()=>{const win=Math.floor(ST.bank/2);if(!win){alert('Банк пустой');return;}
@@ -190,7 +190,11 @@ $('gH').onclick=()=>{const win=Math.floor(ST.bank/2);if(!win){alert('Банк п
 $('g0').onclick=()=>{if(!confirm('Обнулить банк?'))return;ST.bank=0;ST.open=false;ST.log.push('🔄 Банк обнулён');save();$('btRes').className='';draw();};
 $('btZ').onclick=()=>{if(!confirm('Начать новую игру? Банк и история обнулятся'))return;Object.assign(ST,{bank:0,jack:null,open:false,round:0,log:[],done:[]});S=[null,null,null];save();$('btRes').className='';draw();};
 $('btC').onclick=()=>{ST.done=[];save();draw();};
-$('btX').onclick=()=>{};draw();
+$('btX').onclick=()=>{};
+if(ST.jack==null){ST.jack=Math.floor(Math.random()*F.length);save();}
+go.addEventListener('click',()=>{ST.round++;ST.bank+=ST.r;ST.log.push('🎰 Раунд '+ST.round+': +'+fmt(ST.r));save();$('btRes').className='';draw();
+ const k=$('btK');k.style.transition='none';k.style.background='#E0203F';setTimeout(()=>{k.style.transition='background .6s';k.style.background='';},50);});
+draw();
 $('betBtn').onclick=()=>{try{stopAll();}catch(_){}draw();$('bt').classList.add('show');};
 })();
 </script></body></html>
