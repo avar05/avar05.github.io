@@ -140,7 +140,7 @@ document.getElementById('pkGo').onclick=()=>{if(pkBusy)return;const all=[...new 
  requestAnimationFrame(step);};
 
 trioShow();pkStat();
-</script><div id="jk"><p>Джекпот в этом раунде (игроку не показывать)</p><div class="f" id="jkF"></div><p id="jkN"></p><p style="margin-top:30px">нажмите, чтобы скрыть</p></div>
+</script><div id="jk"><p>Джекпот в этом раунде (игроку не показывать)</p><div class="f" id="jkF"></div><p id="jkN"></p><button id="jkNew" style="margin-top:24px;border:0;border-radius:14px;padding:14px 22px;font-size:18px;font-weight:800;background:#F2C14E;color:#1c1c1e">🔀 Сменить фрукт</button><p style="margin-top:20px">нажмите в любом месте, чтобы скрыть</p></div>
 <script>
 (function(){
 const F=[['🍌','банан'],['🍊','мандарин'],['🍐','груша'],['🍇','виноград'],['🍅','черри']];
@@ -176,6 +176,7 @@ $('g2').onclick=()=>{if(ST.open&&!confirm('Раунд ещё не подведё
  try{PD.currentTime=0;PD.play();}catch(_){}setTimeout(()=>alert('Джекпот-фрукт выбран. Игрок и тройка не должны видеть! Нажмите «Показать джекпот-фрукт зрителям».'),300);};
 $('g3').onclick=()=>{if(ST.jack==null){ST.jack=Math.floor(Math.random()*F.length);save();}$('jkF').textContent=F[ST.jack][0];$('jkN').textContent=F[ST.jack][1];$('jk').classList.add('show');};
 $('jk').onclick=()=>$('jk').classList.remove('show');
+$('jkNew').onclick=e=>{e.stopPropagation();let n;do{n=Math.floor(Math.random()*F.length);}while(n===ST.jack);ST.jack=n;ST.log.push('🔀 Фрукт сменён');save();$('jkF').textContent=F[n][0];$('jkN').textContent=F[n][1];};
 $('g4').onclick=()=>{if(!ST.open){alert('Сначала начните новый раунд');return;}if(S.includes(null)){alert('Отметьте фрукт у всех троих');return;}
  const same=S[0]===S[1]&&S[1]===S[2],e=S.map(j=>F[j][0]).join(' ');let win=0,txt,cls='l';
  if(same&&S[0]===ST.jack){win=ST.bank;txt='🎰 ДЖЕКПОТ! '+ST.player+' забирает весь банк';cls='w';}
@@ -197,7 +198,7 @@ $('g0').onclick=()=>{if(!confirm('Обнулить банк?'))return;ST.bank=0;
 $('btZ').onclick=()=>{if(!confirm('Начать новую игру? Банк и история обнулятся'))return;Object.assign(ST,{bank:0,jack:null,open:false,round:0,log:[],done:[]});S=[null,null,null];save();$('btRes').className='';draw();};
 $('btC').onclick=()=>{ST.done=[];save();draw();};
 $('btX').onclick=()=>{};
-if(ST.jack==null){ST.jack=Math.floor(Math.random()*F.length);save();}
+{let n;do{n=Math.floor(Math.random()*F.length);}while(n===ST.jack);ST.jack=n;save();}
 go.addEventListener('click',()=>{ST.round++;ST.bank+=ST.r;ST.log.push('🎰 Раунд '+ST.round+': +'+fmt(ST.r));save();$('btRes').className='';draw();
  const k=$('btK');k.style.transition='none';k.style.background='#E0203F';setTimeout(()=>{k.style.transition='background .6s';k.style.background='';},50);});
 draw();
