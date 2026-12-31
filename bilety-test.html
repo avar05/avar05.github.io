@@ -74,7 +74,7 @@ const DRUM=new Audio('data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjY
 const GOLD={t:'Белый конверт',d:'Открой — внутри сюрприз!'};
 const PR=[{"t": "Мерси за праздник!", "d": "Шоколад Merci"}, {"t": "Чтобы в новом году было светло", "d": "Ароматическая свеча Blue Bell"}, {"t": "Заморский фрукт", "d": "Клубничное помело из Китая"}, {"t": "Чистота помыслов", "d": "Парфюмированный гель для душа Faberlic"}, {"t": "Чтобы руки всегда были сухими", "d": "Мягкое полотенце"}, {"t": "Подарок от Деда Мороза", "d": "Новогодний сапожок со сладостями"}, {"t": "Японские традиции", "d": "Кухонные полотенца Maneki, 4 рулона"}, {"t": "Царский трон будет сиять", "d": "Гель для унитаза «Чистин»"}, {"t": "Горячий привет", "d": "Большое красное полотенце"}, {"t": "Красный конверт", "d": "Открой — внутри сюрприз!"}, {"t": "Зелёный конверт", "d": "Открой — внутри сюрприз!"}];
 const $=i=>document.getElementById(i);
-const KEY='bil27_test2';
+const KEY='bil27_test3';
 let S=JSON.parse(localStorage.getItem(KEY)||'null')||{names:{},open:{},used:[],goldGiven:false,phase:'names'};
 let armed=false,cur=0;
 for(let i=0;i<14;i++){const b=document.createElement('div');b.className='bulb';$('gar').appendChild(b);}
